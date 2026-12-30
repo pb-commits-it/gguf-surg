@@ -1,7 +1,8 @@
 //! Deterministic subcommand dispatcher for `gguf-surg`.
 
 use crate::args_helpers::{next_val, parse_byte_size, parse_patch_args};
-use gguf_surg::{KvEdit, SurgError};
+use crate::cmd_audit::parse_audit_args;
+use gguf_surg::{AuditOptions, KvEdit, SurgError};
 use std::path::PathBuf;
 
 pub enum CliCmd {
@@ -38,6 +39,11 @@ pub enum CliCmd {
     Merge {
         src: PathBuf,
         dst: PathBuf,
+        json: bool,
+    },
+    Audit {
+        path: PathBuf,
+        opts: AuditOptions,
         json: bool,
     },
 }
@@ -185,6 +191,7 @@ pub fn parse_args(args: &[String]) -> Result<CliCmd, SurgError> {
                 json,
             })
         }
+        "audit" => parse_audit_args(tail),
         other => Err(SurgError::InvalidArgument(format!(
             "unknown subcommand '{other}'"
         ))),

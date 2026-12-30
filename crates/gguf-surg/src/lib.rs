@@ -1,7 +1,9 @@
 //! Zero-copy GGUF v2/v3 and Safetensors header validator, structural diff engine,
 //! and bounded-RSS checkpoint surgeon.
 
+pub mod audit;
 pub mod checkpoint;
+pub mod dequant;
 pub mod diff;
 pub mod gguf;
 mod gguf_cursor;
@@ -24,6 +26,9 @@ mod surgeon_st_shard;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
+pub use audit::{
+    audit_checkpoint, AuditAnomaly, AuditOptions, AuditReport, AuditStatus, TensorAuditReport,
+};
 pub use checkpoint::{
     inspect_checkpoint, validate_checkpoint_path, validate_checkpoint_with_options,
     CheckpointSummary, NormalizedTensor,

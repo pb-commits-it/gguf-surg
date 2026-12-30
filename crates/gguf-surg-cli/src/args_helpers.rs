@@ -14,7 +14,8 @@ pub fn usage() -> &'static str {
   gguf-surg diff <left> <right> [--json]
   gguf-surg patch <in> -o <out> [--set k=v|k=@file] [--set-u32 k=N] [--set-f32 k=F] [--set-bool k=B] [--del k] [--json]
   gguf-surg split <in> --max-shard-size <SIZE> -o <dir> [--json]
-  gguf-surg merge <dir_or_index> -o <out> [--json]"
+  gguf-surg merge <dir_or_index> -o <out> [--json]
+  gguf-surg audit <file_or_dir> [--tensor <name>]... [--outlier-sigma <F>] [--max-outlier-ratio <F>] [--max-zero-scale-ratio <F>] [--json]"
 }
 
 pub fn next_val<'a>(
