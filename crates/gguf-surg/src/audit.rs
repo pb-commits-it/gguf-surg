@@ -3,8 +3,11 @@
 use crate::checkpoint::{is_gguf_file, resolve_checkpoint_target};
 use crate::dequant::{dequant_block, is_supported_dequant_type, safetensor_dtype_to_ggml};
 use crate::gguf_types::GgmlType;
+use crate::glob_match::glob_match;
 use crate::safetensors::SafetensorsView;
 use crate::safetensors_index::{validate_safetensors_index, SafetensorsIndex};
+use crate::surgeon::discover_gguf_shard_set;
+use crate::surgeon_gguf_shard::collect_gguf_inputs;
 use crate::{GgufMmap, SurgError};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -120,7 +123,7 @@ fn validate_options(opts: &AuditOptions) -> Result<(), SurgError> {
 }
 
 fn matches_filter(name: &str, patterns: &[String]) -> bool {
-    patterns.is_empty() || patterns.iter().any(|p| p == name)
+    patterns.is_empty() || patterns.iter().any(|p| glob_match(p, name))
 }
 
 fn checked_elem_count(shape: &[u64]) -> Result<u64, SurgError> {
@@ -152,6 +155,33 @@ fn collect_specs(
     path: &Path,
     opts: &AuditOptions,
 ) -> Result<(String, Vec<AuditTensorSpec>), SurgError> {
+    if path.is_dir() && !path.join("model.safetensors.index.json").is_file() {
+        match discover_gguf_shard_set(path, None) {
+            Ok(shards) if shards.len() > 1 => {
+                let inputs = collect_gguf_inputs(&shards, true)?;
+                let mut specs = Vec::new();
+                for t in inputs.all_tensors {
+                    if !matches_filter(&t.name, &opts.tensor_globs) {
+                        continue;
+                    }
+                    let shape = t.ne[..t.n_dims as usize].to_vec();
+                    specs.push(AuditTensorSpec {
+                        file_path: t.src_path,
+                        name: t.name,
+                        dtype_name: t.ggml_type.name().to_owned(),
+                        ggml_type: is_supported_dequant_type(t.ggml_type).then_some(t.ggml_type),
+                        element_count: checked_elem_count(&shape)?,
+                        shape,
+                        abs_offset: t.abs_src_offset,
+                        byte_len: t.byte_len,
+                    });
+                }
+                return Ok((format!("gguf-v{}-sharded", inputs.version), specs));
+            }
+            Err(SurgError::PathTraversal(msg)) => return Err(SurgError::PathTraversal(msg)),
+            _ => {}
+        }
+    }
     let target = resolve_checkpoint_target(path)?;
     let name = target.file_name().and_then(|s| s.to_str()).unwrap_or("");
     if name.ends_with(".index.json") {

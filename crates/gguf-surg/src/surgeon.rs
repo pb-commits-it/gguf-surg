@@ -234,7 +234,7 @@ fn parse_gguf_shard_name(fname: &str) -> Option<(&str, usize, usize)> {
     (!stem.is_empty() && idx > 0 && total > 0 && idx <= total).then_some((stem, idx, total))
 }
 
-fn discover_gguf_shard_set(
+pub(crate) fn discover_gguf_shard_set(
     dir: &Path,
     stem_filter: Option<&str>,
 ) -> Result<Vec<PathBuf>, SurgError> {
@@ -287,6 +287,13 @@ fn discover_gguf_shard_set(
                 dir.display()
             )));
         }
+        if numbered.len() != total {
+            let missing = (1..=total).find(|i| !numbered.contains_key(i)).unwrap_or(1);
+            return Err(SurgError::InvalidArgument(format!(
+                "missing GGUF shard '{stem}-{missing:05}-of-{total:05}.gguf' (found {} of {total})",
+                numbered.len()
+            )));
+        }
         let mut ordered = Vec::with_capacity(total);
         for idx in 1..=total {
             let p = numbered.remove(&idx).ok_or_else(|| {
@@ -329,4 +336,19 @@ pub fn merge_checkpoint(src_dir_or_index: &Path, dst: &Path) -> Result<PathBuf, 
     }
     let shards = discover_gguf_shard_set(src_dir_or_index, None)?;
     merge_gguf_shards(&shards, dst)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    #[test]
+    fn discover_gguf_shard_set_rejects_huge_declared_total_before_allocating() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("model-00001-of-99999.gguf");
+        fs::write(&path, b"stub").unwrap();
+        let err = discover_gguf_shard_set(dir.path(), None).unwrap_err();
+        assert!(matches!(err, SurgError::InvalidArgument(_)));
+    }
 }

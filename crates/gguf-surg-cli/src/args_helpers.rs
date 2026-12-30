@@ -10,7 +10,8 @@ pub fn usage() -> &'static str {
   gguf-surg patch <in> [-o <out>] [--plan] [--patch-file <file>] [--strict-types] [--set k=v|k=@file] [--set-typed k:type=val] [--set-u32 k=N] [--set-f32 k=F] [--set-bool k=B] [--del k] [--rename old=new] [--json]
   gguf-surg split <in> --max-shard-size <SIZE> -o <dir> [--json]
   gguf-surg merge <dir_or_index> -o <out> [--json]
-  gguf-surg audit <file_or_dir> [--tensor <name>]... [--outlier-sigma <F>] [--max-outlier-ratio <F>] [--max-zero-scale-ratio <F>] [--json]"
+  gguf-surg audit <file_or_dir> [--tensor <glob>]... [--outlier-sigma <F>] [--max-outlier-ratio <F>] [--max-zero-scale-ratio <F>] [--json]
+  gguf-surg extract <in_file_or_dir> -o <out.gguf> [--layers <spec>] [--include <glob>]... [--exclude <glob>]... [--no-globals] [--reindex-layers] [--alignment <N>] [--json]"
 }
 
 pub fn next_val<'a>(

@@ -1,11 +1,13 @@
 mod args;
 mod args_helpers;
 mod cmd_audit;
+mod cmd_extract;
 mod cmd_patch;
 
 use args::{parse_args, CliCmd};
 use args_helpers::usage;
 use cmd_audit::run_audit;
+use cmd_extract::run_extract;
 use cmd_patch::run_patch;
 use gguf_surg::{
     diff_checkpoints, inspect_checkpoint, merge_checkpoint, split_checkpoint,
@@ -160,6 +162,12 @@ fn run(cmd: CliCmd) -> Result<u8, SurgError> {
             Ok(0)
         }
         CliCmd::Audit { path, opts, json } => run_audit(&path, &opts, json),
+        CliCmd::Extract {
+            src,
+            dst,
+            opts,
+            json,
+        } => run_extract(&src, &dst, &opts, json),
     }
 }
 
