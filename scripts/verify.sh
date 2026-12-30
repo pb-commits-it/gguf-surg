@@ -98,11 +98,9 @@ if [ -d "python/tests" ]; then
     PY="$(command -v python3 || true)"
   fi
 
-  if ! command -v maturin >/dev/null 2>&1; then
-    missing_tool maturin
-  elif [ -z "$PY" ] || ! "$PY" -m pytest --version >/dev/null 2>&1; then
+  if [ -z "$PY" ] || ! "$PY" -m pytest --version >/dev/null 2>&1; then
     missing_tool pytest
-  else
+  elif command -v maturin >/dev/null 2>&1; then
     TMP_DIST="$(mktemp -d)"
     trap 'rm -rf "$TMP_DIST"' EXIT
     MATURIN_ARGS=(build --release --locked -i "$PY" -m crates/gguf-surg-py/Cargo.toml --out "$TMP_DIST")
@@ -119,5 +117,23 @@ if [ -d "python/tests" ]; then
       exit 1
     fi
     "$PY" -m pytest -o cache_dir="$TMP_DIST/pytest_cache" python/tests -v
+  else
+    TMP_DIST="$(mktemp -d)"
+    trap 'rm -rf "$TMP_DIST"' EXIT
+    CARGO_PY_ARGS=(build --release --locked -p gguf-surg-py --features extension-module)
+    if [ "${OFFLINE:-1}" = "1" ]; then
+      CARGO_PY_ARGS+=(--offline)
+    fi
+    cargo "${CARGO_PY_ARGS[@]}"
+    TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
+    if [ -f "$TARGET_DIR/release/libgguf_surg.so" ]; then
+      cp "$TARGET_DIR/release/libgguf_surg.so" "$TMP_DIST/gguf_surg.abi3.so"
+    elif [ -f "$TARGET_DIR/release/libgguf_surg.dylib" ]; then
+      cp "$TARGET_DIR/release/libgguf_surg.dylib" "$TMP_DIST/gguf_surg.abi3.so"
+    else
+      echo "FAIL: built gguf-surg-py shared library not found in $TARGET_DIR/release" >&2
+      exit 1
+    fi
+    PYTHONPATH="$TMP_DIST" "$PY" -m pytest -p no:cacheprovider python/tests -v
   fi
 fi

@@ -12,6 +12,11 @@ name = "header_parse"
 path = "../../benches/header_parse.rs"
 harness = false
 
+[[bench]]
+name = "v02_streaming"
+path = "../../benches/v02_streaming.rs"
+harness = false
+
 [dependencies]
 memmap2.workspace = true
 serde.workspace = true

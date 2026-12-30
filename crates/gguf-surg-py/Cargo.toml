@@ -15,5 +15,5 @@ crate-type = ["cdylib", "rlib"]
 extension-module = ["pyo3/extension-module"]
 
 [dependencies]
-gguf_surg_core = { package = "gguf-surg", version = "0.1.0", path = "../gguf-surg" }
+gguf_surg_core = { package = "gguf-surg", version = "0.2.0", path = "../gguf-surg" }
 pyo3.workspace = true

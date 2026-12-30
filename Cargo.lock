@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "gguf-surg"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "libc",
@@ -326,7 +326,7 @@ dependencies = [
 
 [[package]]
 name = "gguf-surg-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gguf-surg",
  "libc",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "gguf-surg-py"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gguf-surg",
  "pyo3",
