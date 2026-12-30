@@ -3,7 +3,6 @@
 use crate::gguf_types::GgmlType;
 use crate::gguf_validate::align_up;
 use crate::gguf_values::GgufValueRef;
-use crate::surgeon::KvEdit;
 use crate::surgeon_io::{
     commit_atomic_temp_with_mode, copy_range_streaming, create_atomic_temp, write_zeros,
 };
@@ -125,31 +124,6 @@ pub(crate) fn encode_kv_i32(key: &str, val: i32) -> Vec<u8> {
     encode_gguf_str(&mut out, key);
     out.extend_from_slice(&5u32.to_le_bytes());
     out.extend_from_slice(&val.to_le_bytes());
-    out
-}
-
-pub(crate) fn encode_kv_edit(key: &str, edit: &KvEdit) -> Vec<u8> {
-    let mut out = Vec::new();
-    encode_gguf_str(&mut out, key);
-    match edit {
-        KvEdit::SetString(_, val) => {
-            out.extend_from_slice(&8u32.to_le_bytes());
-            encode_gguf_str(&mut out, val);
-        }
-        KvEdit::SetU32(_, val) => {
-            out.extend_from_slice(&4u32.to_le_bytes());
-            out.extend_from_slice(&val.to_le_bytes());
-        }
-        KvEdit::SetF32(_, val) => {
-            out.extend_from_slice(&6u32.to_le_bytes());
-            out.extend_from_slice(&val.to_bits().to_le_bytes());
-        }
-        KvEdit::SetBool(_, val) => {
-            out.extend_from_slice(&7u32.to_le_bytes());
-            out.push(u8::from(*val));
-        }
-        KvEdit::Delete(_) => unreachable!("deletes filtered before encoding"),
-    }
     out
 }
 

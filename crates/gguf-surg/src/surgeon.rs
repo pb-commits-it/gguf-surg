@@ -1,8 +1,12 @@
 //! Public checkpoint surgery API: zero-weight-alloc KV patching and streaming shard split/merge.
 
 use crate::checkpoint::is_gguf_file;
+use crate::patch_dsl::{PatchOp, PatchPlan, PatchSpec, ScalarValue};
 use crate::safetensors_index::SafetensorsIndex;
+use crate::surgeon_gguf::apply_gguf_patch;
+use crate::surgeon_gguf_plan::plan_gguf_patch;
 use crate::surgeon_gguf_shard::{merge_gguf_shards, reshard_gguf};
+use crate::surgeon_st::{apply_safetensors_patch, plan_safetensors_patch};
 use crate::surgeon_st_shard::{merge_safetensors_index, reshard_safetensors};
 use crate::SurgError;
 use serde::{Deserialize, Serialize};
@@ -13,24 +17,105 @@ use std::path::{Path, PathBuf};
 pub use crate::surgeon_gguf::patch_gguf_metadata;
 pub use crate::surgeon_st::patch_safetensors_metadata;
 
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum KvEdit {
     SetString(String, String),
+    SetU8(String, u8),
+    SetI8(String, i8),
+    SetU16(String, u16),
+    SetI16(String, i16),
     SetU32(String, u32),
+    SetI32(String, i32),
+    SetU64(String, u64),
+    SetI64(String, i64),
     SetF32(String, f32),
+    SetF64(String, f64),
     SetBool(String, bool),
     Delete(String),
+    Rename { from: String, to: String },
 }
 
 impl KvEdit {
     pub fn key(&self) -> &str {
         match self {
             Self::SetString(k, _)
+            | Self::SetU8(k, _)
+            | Self::SetI8(k, _)
+            | Self::SetU16(k, _)
+            | Self::SetI16(k, _)
             | Self::SetU32(k, _)
+            | Self::SetI32(k, _)
+            | Self::SetU64(k, _)
+            | Self::SetI64(k, _)
             | Self::SetF32(k, _)
+            | Self::SetF64(k, _)
             | Self::SetBool(k, _)
             | Self::Delete(k) => k,
+            Self::Rename { from, .. } => from,
         }
+    }
+
+    pub fn into_patch_op(self) -> PatchOp {
+        match self {
+            Self::SetString(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::Str(v),
+            },
+            Self::SetU8(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::U8(v),
+            },
+            Self::SetI8(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::I8(v),
+            },
+            Self::SetU16(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::U16(v),
+            },
+            Self::SetI16(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::I16(v),
+            },
+            Self::SetU32(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::U32(v),
+            },
+            Self::SetI32(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::I32(v),
+            },
+            Self::SetU64(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::U64(v),
+            },
+            Self::SetI64(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::I64(v),
+            },
+            Self::SetF32(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::F32(v),
+            },
+            Self::SetF64(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::F64(v),
+            },
+            Self::SetBool(key, v) => PatchOp::Set {
+                key,
+                value: ScalarValue::Bool(v),
+            },
+            Self::Delete(key) => PatchOp::Delete { key },
+            Self::Rename { from, to } => PatchOp::Rename { from, to },
+        }
+    }
+}
+
+pub(crate) fn kv_edits_to_spec(edits: &[KvEdit]) -> PatchSpec {
+    PatchSpec {
+        ops: edits.iter().cloned().map(KvEdit::into_patch_op).collect(),
+        strict_types: false,
     }
 }
 
@@ -63,6 +148,35 @@ pub fn patch_checkpoint_metadata(
         patch_gguf_metadata(src, dst, edits)
     } else {
         patch_safetensors_metadata(src, dst, edits)
+    }
+}
+
+/// Computes a zero-write, zero-weight-read dry-run `PatchPlan` for a GGUF or Safetensors file.
+pub fn plan_checkpoint_patch(
+    src: &Path,
+    dst: Option<&Path>,
+    spec: &PatchSpec,
+) -> Result<PatchPlan, SurgError> {
+    let name = src.file_name().and_then(|s| s.to_str()).unwrap_or("");
+    if is_gguf_file(src)? || name.ends_with(".gguf") {
+        plan_gguf_patch(src, dst, spec)
+    } else {
+        plan_safetensors_patch(src, dst, spec)
+    }
+}
+
+/// Applies a validated `PatchSpec` (in-place when layout is invariant and `src == dst`, otherwise
+/// streaming atomically via sibling `.tmp` + `fsync` + `rename`).
+pub fn apply_checkpoint_patch(
+    src: &Path,
+    dst: &Path,
+    spec: &PatchSpec,
+) -> Result<PatchReceipt, SurgError> {
+    let name = src.file_name().and_then(|s| s.to_str()).unwrap_or("");
+    if is_gguf_file(src)? || name.ends_with(".gguf") {
+        apply_gguf_patch(src, dst, spec)
+    } else {
+        apply_safetensors_patch(src, dst, spec)
     }
 }
 

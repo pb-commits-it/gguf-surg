@@ -1,8 +1,9 @@
 //! Deterministic subcommand dispatcher for `gguf-surg`.
 
-use crate::args_helpers::{next_val, parse_byte_size, parse_patch_args};
+use crate::args_helpers::{next_val, parse_byte_size};
 use crate::cmd_audit::parse_audit_args;
-use gguf_surg::{AuditOptions, KvEdit, SurgError};
+use crate::cmd_patch::parse_patch_args;
+use gguf_surg::{AuditOptions, PatchSpec, SurgError};
 use std::path::PathBuf;
 
 pub enum CliCmd {
@@ -26,8 +27,9 @@ pub enum CliCmd {
     },
     Patch {
         src: PathBuf,
-        dst: PathBuf,
-        edits: Vec<KvEdit>,
+        dst: Option<PathBuf>,
+        spec: PatchSpec,
+        plan_only: bool,
         json: bool,
     },
     Split {

@@ -10,6 +10,7 @@ mod gguf_cursor;
 pub mod gguf_types;
 pub mod gguf_validate;
 pub mod gguf_values;
+pub mod patch_dsl;
 pub mod safetensors;
 mod safetensors_de;
 pub mod safetensors_index;
@@ -18,6 +19,7 @@ pub mod sparse_probe;
 pub mod surgeon;
 mod surgeon_gguf;
 mod surgeon_gguf_enc;
+mod surgeon_gguf_plan;
 mod surgeon_gguf_shard;
 pub mod surgeon_io;
 mod surgeon_st;
@@ -38,6 +40,9 @@ pub use gguf::{GgufMmap, GgufView};
 pub use gguf_types::{GgmlType, DEFAULT_GGUF_ALIGNMENT};
 pub use gguf_validate::{align_up, validate_gguf};
 pub use gguf_values::{GgufArrayRef, GgufType, GgufValueRef, KvEntry, TensorDesc};
+pub use patch_dsl::{
+    parse_patch_dsl, parse_patch_file, PatchDiffEntry, PatchOp, PatchPlan, PatchSpec, ScalarValue,
+};
 pub use safetensors::{
     safetensor_dtype_bytes, SafetensorDesc, SafetensorsView, MAX_SAFETENSORS_HEADER_LEN,
 };
@@ -45,12 +50,14 @@ pub use safetensors_index::{validate_safetensors_index, SafetensorsIndex};
 pub use safetensors_validate::validate_safetensors;
 pub use sparse_probe::{build_70b_topology_header, resident_weight_pages};
 pub use surgeon::{
-    merge_checkpoint, patch_checkpoint_metadata, patch_gguf_metadata, patch_safetensors_metadata,
-    reshard_checkpoint, split_checkpoint, KvEdit, PatchReceipt, ShardManifest,
+    apply_checkpoint_patch, merge_checkpoint, patch_checkpoint_metadata, patch_gguf_metadata,
+    patch_safetensors_metadata, plan_checkpoint_patch, reshard_checkpoint, split_checkpoint,
+    KvEdit, PatchReceipt, ShardManifest,
 };
 pub use surgeon_io::{tensor_sha256_map, STREAM_CHUNK_BYTES};
 
 /// Errors returned by `gguf-surg` parsing, validation, diffing, and surgery routines.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SurgError {
     Io(String),
@@ -90,6 +97,11 @@ pub enum SurgError {
     },
     PathTraversal(String),
     InvalidArgument(String),
+    TypeMismatch {
+        key: String,
+        expected: String,
+        actual: String,
+    },
     ValidationFailed(Vec<ValidationIssue>),
     Unimplemented(&'static str),
 }

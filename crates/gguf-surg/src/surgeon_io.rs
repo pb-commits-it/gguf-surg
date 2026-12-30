@@ -14,6 +14,24 @@ use tempfile::{Builder, NamedTempFile};
 pub const STREAM_CHUNK_BYTES: usize = 8 * 1024 * 1024;
 const HASH_CHUNK_BYTES: usize = 64 * 1024;
 
+/// Reads UTF-8 text from an opened regular file handle capped at `max_bytes` via `Read::take`,
+/// eliminating metadata-then-read TOCTOU races.
+pub fn read_utf8_capped(file: File, max_bytes: u64, label: &str) -> Result<String, SurgError> {
+    let limit = max_bytes.saturating_add(1);
+    let mut buf = Vec::new();
+    file.take(limit)
+        .read_to_end(&mut buf)
+        .map_err(|e| SurgError::Io(e.to_string()))?;
+    if (buf.len() as u64) > max_bytes {
+        return Err(SurgError::InvalidArgument(format!(
+            "file '{label}' exceeds {max_bytes}-byte cap"
+        )));
+    }
+    String::from_utf8(buf).map_err(|_| SurgError::InvalidUtf8 {
+        context: "utf8 file",
+    })
+}
+
 pub(crate) fn same_existing_file(a: &Path, b: &Path) -> bool {
     #[cfg(unix)]
     {

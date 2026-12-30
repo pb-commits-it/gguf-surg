@@ -1,13 +1,15 @@
 mod args;
 mod args_helpers;
 mod cmd_audit;
+mod cmd_patch;
 
 use args::{parse_args, CliCmd};
 use args_helpers::usage;
 use cmd_audit::run_audit;
+use cmd_patch::run_patch;
 use gguf_surg::{
-    diff_checkpoints, inspect_checkpoint, merge_checkpoint, patch_checkpoint_metadata,
-    split_checkpoint, validate_checkpoint_with_options, SurgError,
+    diff_checkpoints, inspect_checkpoint, merge_checkpoint, split_checkpoint,
+    validate_checkpoint_with_options, SurgError,
 };
 use serde_json::json;
 use std::process::ExitCode;
@@ -124,25 +126,10 @@ fn run(cmd: CliCmd) -> Result<u8, SurgError> {
         CliCmd::Patch {
             src,
             dst,
-            edits,
+            spec,
+            plan_only,
             json,
-        } => {
-            let receipt = patch_checkpoint_metadata(&src, &dst, &edits)?;
-            if json {
-                print_json(&receipt)?;
-            } else {
-                println!(
-                    "patched in_place={} kvs={}->{} data_base={}->{} copied_bytes={}",
-                    receipt.in_place,
-                    receipt.kv_count_before,
-                    receipt.kv_count_after,
-                    receipt.old_data_base,
-                    receipt.new_data_base,
-                    receipt.payload_bytes_copied
-                );
-            }
-            Ok(0)
-        }
+        } => run_patch(&src, dst.as_deref(), &spec, plan_only, json),
         CliCmd::Split {
             src,
             out_dir,
