@@ -1,0 +1,12 @@
+/.toolchain/
+/target/
+/dist/
+/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+*.so
+*.dylib
+*.pyd
+*.tmp

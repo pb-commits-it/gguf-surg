@@ -1,0 +1,19 @@
+[package]
+name = "gguf-surg-py"
+description = "Python bindings for gguf-surg"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "gguf_surg"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+gguf_surg_core = { package = "gguf-surg", version = "0.1.0", path = "../gguf-surg" }
+pyo3.workspace = true

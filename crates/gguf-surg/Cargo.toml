@@ -1,0 +1,27 @@
+[package]
+name = "gguf-surg"
+description = "Zero-copy GGUF v2/v3 and Safetensors header validator, structural diff engine, and bounded-RSS checkpoint surgeon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bench]]
+name = "header_parse"
+path = "../../benches/header_parse.rs"
+harness = false
+
+[dependencies]
+memmap2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+proptest.workspace = true

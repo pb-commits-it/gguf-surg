@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="plate-title plate-desc">
+  <title id="plate-title">gguf-surg zero-copy checkpoint header map and measured CPU latency and RSS envelope</title>
+  <desc id="plate-desc">Engineering diagram showing 0 of 10,981,276 physical 4 KiB weight pages faulted on a 41.89 GiB 80-layer 70B GGUF header parse in 1.95 ms p50 (n=100), and 10.69 MiB peak RSS streaming 1.00 GiB shard surgery (n=5) on an 8-core x86_64 Linux CPU.</desc>
+  <defs>
+    <pattern id="plate-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.7" fill="#D5D1C7"/>
+    </pattern>
+    <style>
+      .serif { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; fill: #1B1B22; }
+      .sans { font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1B1B22; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; fill: #1B1B22; }
+      .muted { fill: #52525E; }
+      .cyano { fill: #1F3FA8; }
+      .verm { fill: #D8432A; }
+      .rule { stroke: #C8C4BA; stroke-width: 1; fill: none; }
+      .frame { stroke: #1B1B22; stroke-width: 1.25; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="620" fill="#EDEBE6"/>
+  <rect x="20" y="20" width="1080" height="580" fill="url(#plate-grid)"/>
+  <rect x="20" y="20" width="1080" height="580" class="frame"/>
+
+  <!-- Header Band -->
+  <line x1="20" y1="84" x2="1100" y2="84" class="frame"/>
+  <text x="40" y="53" class="serif" font-size="22">gguf-surg — Zero-Copy Header Map &amp; Bounded-RSS Surgery Envelope</text>
+  <text x="40" y="72" class="sans muted" font-size="11.5">Offset-indexed GGUF v2/v3 &amp; duplicate-key-safe Safetensors validator, cross-format diff, and atomic shard surgeon</text>
+  <line x1="775" y1="20" x2="775" y2="84" class="rule"/>
+  <text x="788" y="46" class="mono" font-size="9.5">STACK   RUST 1.85+ · PYO3 ABI3 · CLI</text>
+  <text x="788" y="66" class="mono muted" font-size="9.5">HOST    8C/16T X86_64 LINUX · GPU: [not measured]</text>
+
+  <!-- Upper Zone: Virtual Memory & Surgery Architecture -->
+  <text x="40" y="110" class="mono cyano" font-size="11" font-weight="600">01 / VIRTUAL ADDRESS &amp; STREAMING SURGERY BOUNDARY (80-LAYER 70B Q4_K_M SPARSE CHECKPOINT = 41.89 GiB)</text>
+
+  <!-- Memory Map Strip -->
+  <rect x="40" y="126" width="250" height="74" fill="#1F3FA8" fill-opacity="0.12" stroke="#1F3FA8" stroke-width="1.5"/>
+  <text x="52" y="147" class="mono cyano" font-size="11.5" font-weight="600">[0 .. header_end = 2.00 MiB]</text>
+  <text x="52" y="165" class="sans" font-size="12">Zero-copy GgufView&lt;&apos;a&gt; slices</text>
+  <text x="52" y="183" class="mono muted" font-size="10.5">723 TensorDescs · 128,256 vocab strs</text>
+
+  <rect x="290" y="126" width="128" height="74" fill="#1F3FA8" fill-opacity="0.05" stroke="#1F3FA8" stroke-width="1.2"/>
+  <text x="300" y="147" class="mono" font-size="11" font-weight="600">0x00 Pad (64 B)</text>
+  <text x="300" y="165" class="sans muted" font-size="11.5">In-place KV edit</text>
+  <text x="300" y="183" class="mono muted" font-size="10">0 weight I/O</text>
+
+  <!-- Trust Boundary at data_base -->
+  <line x1="418" y1="118" x2="418" y2="216" stroke="#D8432A" stroke-width="1.75" stroke-dasharray="5,4"/>
+  <text x="424" y="122" class="mono verm" font-size="10.5" font-weight="600">data_base = align_up(hdr, 64)</text>
+
+  <!-- Sparse Weight Region -->
+  <rect x="418" y="126" width="382" height="74" fill="#EDEBE6" stroke="#1B1B22" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="434" y="147" class="mono" font-size="11.5" font-weight="600">[data_base .. file_len = 41.89 GiB] Weight Region</text>
+  <text x="434" y="166" class="mono cyano" font-size="11.5" font-weight="600">mincore(2): 0 / 10,981,276 4 KiB pages faulted</text>
+  <text x="434" y="184" class="sans muted" font-size="11.5">Split / merge streams 8.00 MiB chunks -&gt; .tmp + fsync + rename</text>
+
+  <!-- Right Invariant Callout Box -->
+  <rect x="820" y="126" width="260" height="156" fill="#EDEBE6" stroke="#D8432A" stroke-width="1.25"/>
+  <text x="834" y="146" class="mono verm" font-size="11" font-weight="600">CHECKED INVARIANT TRAPS</text>
+  <text x="834" y="167" class="mono" font-size="10.5">1. u64 checked_mul / add bounds</text>
+  <text x="834" y="185" class="mono" font-size="10.5">2. ne[0] % block_size (32 quants)</text>
+  <text x="834" y="203" class="mono" font-size="10.5">3. Sorted interval gap &amp; overlap</text>
+  <text x="834" y="221" class="mono" font-size="10.5">4. Custom serde duplicate-key err</text>
+  <text x="834" y="239" class="mono" font-size="10.5">5. split.no / count completeness</text>
+  <text x="834" y="261" class="mono muted" font-size="9.5">Fuzzed: 50,000 hostile inputs (0 panics)</text>
+
+  <!-- Decision Sub-strip under Memory Map -->
+  <rect x="40" y="218" width="760" height="64" fill="#E5E2DA" stroke="#C8C4BA" stroke-width="1"/>
+  <text x="52" y="240" class="mono" font-size="10" font-weight="600">SURGERY INVARIANT:</text>
+  <text x="174" y="240" class="mono muted" font-size="9.5">in_place == (src_ino == dst_ino) &amp;&amp; (new_align == old_align) &amp;&amp; (new_data_base == old_data_base)</text>
+  <text x="52" y="262" class="sans muted" font-size="10.5">Deleted metadata bytes in [new_hdr_end .. old_data_base) are scrubbed (0x00 in GGUF, 0x20 in Safetensors); overflow triggers atomic sibling .tmp stream.</text>
+
+  <line x1="20" y1="300" x2="1100" y2="300" class="rule"/>
+
+  <!-- Lower Left: Hero Latency Chart (Axis 0.00 .. 5.00 ms, 72 px/ms, x0=230 .. x5=590) -->
+  <text x="40" y="326" class="mono cyano" font-size="11" font-weight="600">02 / 80-LAYER 70B PARSE + VALIDATE LATENCY (MS, CRITERION N = 100)</text>
+  <text x="40" y="344" class="sans muted" font-size="11.5">Bars show median (p50); whiskers span [p25 .. p95] with vertical caps. Axis starts at 0.00 ms.</text>
+
+  <!-- X-axis gridlines: 0, 1, 2, 3, 4, 5 ms at x = 230 + ms * 72 -->
+  <line x1="230" y1="362" x2="230" y2="502" class="frame"/>
+  <line x1="302" y1="362" x2="302" y2="502" class="rule"/>
+  <line x1="374" y1="362" x2="374" y2="502" class="rule"/>
+  <line x1="446" y1="362" x2="446" y2="502" class="rule"/>
+  <line x1="518" y1="362" x2="518" y2="502" class="rule"/>
+  <line x1="590" y1="362" x2="590" y2="502" stroke="#D8432A" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="536" y="358" class="mono verm" font-size="10" font-weight="600">5.00 ms target</text>
+
+  <!-- Row 1: GGUF 70B + 128K vocab: p50=1.954 ms (140.7 px), p25=1.902 (136.9), p95=2.276 (163.9) -->
+  <text x="40" y="388" class="sans" font-size="12" font-weight="600">GGUF v3 70B + 128K vocab</text>
+  <text x="40" y="403" class="mono muted" font-size="10">723 tensors · 2.00 MiB hdr</text>
+  <rect x="230" y="376" width="140.7" height="22" fill="#1F3FA8"/>
+  <line x1="366.9" y1="381" x2="366.9" y2="393" stroke="#D8432A" stroke-width="2"/>
+  <line x1="366.9" y1="387" x2="393.9" y2="387" stroke="#D8432A" stroke-width="2"/>
+  <line x1="393.9" y1="381" x2="393.9" y2="393" stroke="#D8432A" stroke-width="2"/>
+  <text x="402" y="391" class="mono" font-size="11">1.95 ms p50 (p95 2.28)</text>
+
+  <!-- Row 2: Safetensors 70B 8-shard: p50=0.827 ms (59.5 px), p95=1.115 (80.3 px) -->
+  <text x="40" y="436" class="sans" font-size="12" font-weight="600">Safetensors 70B (8 shards)</text>
+  <text x="40" y="451" class="mono muted" font-size="10">560 BF16 tensors + index.json</text>
+  <rect x="230" y="424" width="59.5" height="22" fill="#1F3FA8" fill-opacity="0.82"/>
+  <line x1="280.5" y1="429" x2="280.5" y2="441" stroke="#D8432A" stroke-width="2"/>
+  <line x1="280.5" y1="435" x2="310.3" y2="435" stroke="#D8432A" stroke-width="2"/>
+  <line x1="310.3" y1="429" x2="310.3" y2="441" stroke="#D8432A" stroke-width="2"/>
+  <text x="318" y="439" class="mono" font-size="11">0.83 ms p50 (p95 1.11)</text>
+
+  <!-- Row 3: GGUF 70B compact: p50=0.044 ms (3.2 px), p95=0.052 (3.8 px) -->
+  <text x="40" y="484" class="sans" font-size="12" font-weight="600">GGUF v3 70B (tensor table)</text>
+  <text x="40" y="499" class="mono muted" font-size="10">723 tensors · 42.6 KiB hdr</text>
+  <rect x="230" y="472" width="4" height="22" fill="#1F3FA8" fill-opacity="0.68"/>
+  <text x="242" y="487" class="mono" font-size="11">0.044 ms p50 (43.7 us)</text>
+
+  <text x="224" y="520" class="mono muted" font-size="10">0.0</text>
+  <text x="294" y="520" class="mono muted" font-size="10">1.0</text>
+  <text x="366" y="520" class="mono muted" font-size="10">2.0</text>
+  <text x="438" y="520" class="mono muted" font-size="10">3.0</text>
+  <text x="510" y="520" class="mono muted" font-size="10">4.0</text>
+  <text x="576" y="520" class="mono verm" font-size="10">5.0 ms</text>
+
+  <!-- Vertical divider -->
+  <line x1="622" y1="300" x2="622" y2="552" class="rule"/>
+
+  <!-- Lower Right: Peak RSS Chart (Axis 0 .. 16 MiB, 14 px/MiB, x0=828 .. x16=1052) -->
+  <text x="642" y="326" class="mono cyano" font-size="11" font-weight="600">03 / PEAK PROCESS RSS ON 1.00 GiB SURGERY (MiB, N = 5)</text>
+  <text x="642" y="344" class="sans muted" font-size="11.5">VmHWM on compact-hdr 1 GiB CLI fixture (stream adds 8 MiB + O(hdr)).</text>
+
+  <line x1="828" y1="362" x2="828" y2="502" class="frame"/>
+  <line x1="940" y1="362" x2="940" y2="502" class="rule"/>
+  <line x1="1052" y1="362" x2="1052" y2="502" stroke="#D8432A" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="996" y="358" class="mono verm" font-size="10" font-weight="600">16.0 MiB ref</text>
+
+  <!-- RSS Row 1: inspect / validate / in-place patch = 2.70 MiB (37.8 px) -->
+  <text x="642" y="391" class="sans" font-size="12" font-weight="600">inspect / in-place patch</text>
+  <rect x="828" y="376" width="37.8" height="22" fill="#1F3FA8" fill-opacity="0.78"/>
+  <text x="873" y="391" class="mono" font-size="11">2.70 MiB (max 2.74)</text>
+
+  <!-- RSS Row 2: split 1 GiB -> 4x256 MiB = 10.69 MiB (149.7 px) -->
+  <text x="642" y="439" class="sans" font-size="12" font-weight="600">split 1 GiB -&gt; 4 shards</text>
+  <rect x="828" y="424" width="149.7" height="22" fill="#1F3FA8"/>
+  <text x="984" y="439" class="mono" font-size="10.5">10.69 MiB</text>
+
+  <!-- RSS Row 3: merge 4 shards -> 1 GiB = 10.67 MiB (149.4 px) -->
+  <text x="642" y="487" class="sans" font-size="12" font-weight="600">merge 4 shards -&gt; 1 GiB</text>
+  <rect x="828" y="472" width="149.4" height="22" fill="#1F3FA8"/>
+  <text x="984" y="487" class="mono" font-size="10.5">10.67 MiB</text>
+
+  <text x="822" y="520" class="mono muted" font-size="10">0</text>
+  <text x="932" y="520" class="mono muted" font-size="10">8.0</text>
+  <text x="1030" y="520" class="mono verm" font-size="10">16.0 MiB</text>
+
+  <!-- Title Block Footer -->
+  <line x1="20" y1="552" x2="1100" y2="552" class="frame"/>
+  <line x1="310" y1="552" x2="310" y2="600" class="rule"/>
+  <line x1="870" y1="552" x2="870" y2="600" class="rule"/>
+  <text x="36" y="580" class="mono" font-size="10">REPO: PB-COMMITS-IT/GGUF-SURG (MIT)</text>
+  <text x="326" y="580" class="mono muted" font-size="10">VERIFIED: SHA-256 PAYLOAD IDENTITY · MINCORE(2) 0 PAGES · 50K PROPTEST</text>
+  <text x="886" y="580" class="mono" font-size="10">REV 0.1.0 · PB-COMMITS-IT</text>
+</svg>

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "gguf-surg"
+version = "0.1.0"
+description = "Zero-copy GGUF & Safetensors header validator, structural diff engine, and bounded-RSS checkpoint surgeon"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.maturin]
+manifest-path = "crates/gguf-surg-py/Cargo.toml"
+module-name = "gguf_surg"
+features = ["extension-module"]
