@@ -5,6 +5,7 @@ pub mod audit;
 pub mod checkpoint;
 pub mod dequant;
 pub mod diff;
+pub mod equiv;
 pub mod extract;
 pub mod gguf;
 mod gguf_cursor;
@@ -12,6 +13,7 @@ pub mod gguf_types;
 pub mod gguf_validate;
 pub mod gguf_values;
 pub mod glob_match;
+pub mod name_map;
 pub mod patch_dsl;
 pub mod safetensors;
 mod safetensors_de;
@@ -38,12 +40,17 @@ pub use checkpoint::{
     CheckpointSummary, NormalizedTensor,
 };
 pub use diff::{diff_checkpoints, diff_summaries, DiffReport, KvChange, TensorDiff};
+pub use equiv::{
+    verify_checkpoint_equivalence, EquivMode, EquivOptions, EquivReport, ShapeMatch,
+    TensorEquivEntry,
+};
 pub use extract::{extract_gguf_subset, ExtractOptions, ExtractReceipt};
 pub use gguf::{GgufMmap, GgufView};
 pub use gguf_types::{GgmlType, DEFAULT_GGUF_ALIGNMENT};
 pub use gguf_validate::{align_up, validate_gguf};
 pub use gguf_values::{GgufArrayRef, GgufType, GgufValueRef, KvEntry, TensorDesc};
 pub use glob_match::{glob_match, parse_layer_spec, LayerRangeSet};
+pub use name_map::{NameMapConfig, NameMapPreset};
 pub use patch_dsl::{
     parse_patch_dsl, parse_patch_file, PatchDiffEntry, PatchOp, PatchPlan, PatchSpec, ScalarValue,
 };

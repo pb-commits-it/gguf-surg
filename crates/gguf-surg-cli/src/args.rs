@@ -2,9 +2,10 @@
 
 use crate::args_helpers::{next_val, parse_byte_size};
 use crate::cmd_audit::parse_audit_args;
+use crate::cmd_equiv::parse_equiv_args;
 use crate::cmd_extract::parse_extract_args;
 use crate::cmd_patch::parse_patch_args;
-use gguf_surg::{AuditOptions, ExtractOptions, PatchSpec, SurgError};
+use gguf_surg::{AuditOptions, EquivOptions, ExtractOptions, PatchSpec, SurgError};
 use std::path::PathBuf;
 
 pub enum CliCmd {
@@ -53,6 +54,12 @@ pub enum CliCmd {
         src: PathBuf,
         dst: PathBuf,
         opts: ExtractOptions,
+        json: bool,
+    },
+    Equiv {
+        left: PathBuf,
+        right: PathBuf,
+        opts: EquivOptions,
         json: bool,
     },
 }
@@ -202,6 +209,7 @@ pub fn parse_args(args: &[String]) -> Result<CliCmd, SurgError> {
         }
         "audit" => parse_audit_args(tail),
         "extract" => parse_extract_args(tail),
+        "equiv" => parse_equiv_args(tail),
         other => Err(SurgError::InvalidArgument(format!(
             "unknown subcommand '{other}'"
         ))),

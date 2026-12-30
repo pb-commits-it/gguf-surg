@@ -39,6 +39,10 @@ pub struct DiffReport {
     pub tensor_diffs: Vec<TensorDiff>,
 }
 
+pub(crate) fn is_reversed_shape(left: &[u64], right: &[u64]) -> bool {
+    left != right && left.len() > 1 && left.iter().copied().rev().eq(right.iter().copied())
+}
+
 pub fn diff_summaries(left: &CheckpointSummary, right: &CheckpointSummary) -> DiffReport {
     let alignment_change = if left.alignment != right.alignment {
         Some((left.alignment, right.alignment))
@@ -78,9 +82,7 @@ pub fn diff_summaries(left: &CheckpointSummary, right: &CheckpointSummary) -> Di
             None => tensors_removed.push(name.clone()),
             Some(rt) => {
                 if lt.dtype != rt.dtype || lt.shape != rt.shape || lt.byte_size != rt.byte_size {
-                    let transposed_equivalent = lt.shape != rt.shape
-                        && lt.shape.len() > 1
-                        && lt.shape.iter().copied().rev().eq(rt.shape.iter().copied());
+                    let transposed_equivalent = is_reversed_shape(&lt.shape, &rt.shape);
                     tensor_diffs.push(TensorDiff {
                         name: name.clone(),
                         left_dtype: lt.dtype.clone(),

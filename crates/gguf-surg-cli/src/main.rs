@@ -1,12 +1,14 @@
 mod args;
 mod args_helpers;
 mod cmd_audit;
+mod cmd_equiv;
 mod cmd_extract;
 mod cmd_patch;
 
 use args::{parse_args, CliCmd};
 use args_helpers::usage;
 use cmd_audit::run_audit;
+use cmd_equiv::run_equiv;
 use cmd_extract::run_extract;
 use cmd_patch::run_patch;
 use gguf_surg::{
@@ -168,6 +170,12 @@ fn run(cmd: CliCmd) -> Result<u8, SurgError> {
             opts,
             json,
         } => run_extract(&src, &dst, &opts, json),
+        CliCmd::Equiv {
+            left,
+            right,
+            opts,
+            json,
+        } => run_equiv(&left, &right, &opts, json),
     }
 }
 

@@ -11,7 +11,8 @@ pub fn usage() -> &'static str {
   gguf-surg split <in> --max-shard-size <SIZE> -o <dir> [--json]
   gguf-surg merge <dir_or_index> -o <out> [--json]
   gguf-surg audit <file_or_dir> [--tensor <glob>]... [--outlier-sigma <F>] [--max-outlier-ratio <F>] [--max-zero-scale-ratio <F>] [--json]
-  gguf-surg extract <in_file_or_dir> -o <out.gguf> [--layers <spec>] [--include <glob>]... [--exclude <glob>]... [--no-globals] [--reindex-layers] [--alignment <N>] [--json]"
+  gguf-surg extract <in_file_or_dir> -o <out.gguf> [--layers <spec>] [--include <glob>]... [--exclude <glob>]... [--no-globals] [--reindex-layers] [--alignment <N>] [--json]
+  gguf-surg equiv <left> <right> [--mode structural|raw|dequant] [--arch-map auto|llama|mistral|qwen2|identity] [--name-map <file.json>] [--max-rmse <F>] [--max-abs-err <F>] [--json]"
 }
 
 pub fn next_val<'a>(
